@@ -18,7 +18,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p /tmp/affari
-          unzip -q "AffariTuoiAndroid_cloud_build(1).zip" -d /tmp/affari
+          unzip -q "AffariTuoiFamiglia_TV_corretta.zip" -d /tmp/affari
           cp -R /tmp/affari/. .
 
       - name: Set Java target to 17
