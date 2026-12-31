@@ -1,0 +1,31 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telecomando</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="remote">
+<header>
+<div class="eyebrow">AFFARI TUOI</div>
+<h1>Telecomando famiglia</h1>
+<p id="msg">Premi Nuova partita per iniziare.</p>
+</header>
+<section class="remote-actions">
+<button class="primary" onclick="newGame()">NUOVA PARTITA</button>
+<div class="chosen" id="chosen">Nessun pacco scelto</div>
+</section>
+<h2 id="instruction">Scegliete il vostro pacco</h2>
+<div id="board" class="board remote-board"></div>
+<section id="offerPanel" class="offer-panel" hidden>
+<div class="eyebrow">IL DOTTORE OFFRE</div>
+<div id="offer" class="offer-value"></div>
+<button class="accept" onclick="decision(1)">ACCETTA L'OFFERTA</button>
+<button class="reject" onclick="decision(0)">RIFIUTA</button>
+</section>
+<script src="/app.js"></script>
+<script>startPlay()</script>
+</body>
+</html>
