@@ -1,0 +1,40 @@
+
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at top,#27376b 0,#10152b 60%,#080b18 100%);color:#fff;text-align:center;margin:0;padding:16px;min-height:100vh}
+header{margin:4px auto 16px}
+.eyebrow{font-size:12px;letter-spacing:4px;color:#ffdc70;font-weight:800}
+h1{color:#ffd34e;font-size:clamp(25px,5vw,52px);margin:8px 0}
+h2{font-size:clamp(18px,3vw,28px);color:#ffe08a}
+#msg{font-size:clamp(16px,2.4vw,24px);color:#fff0bf;min-height:1.4em}
+.remote{max-width:760px;margin:auto}
+.remote-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.chosen{font-size:17px;font-weight:bold;color:#ffe08a;padding:12px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;max-width:1000px;margin:18px auto}
+.box{display:flex;align-items:center;justify-content:center;min-height:64px;background:linear-gradient(145deg,#e83b4b,#861322);border:2px solid #ffd15a;border-radius:12px;color:#fff;font-weight:900;box-shadow:0 4px 10px #0007}
+.remote-box{font-size:clamp(17px,3vw,24px);cursor:pointer;padding:8px 2px}
+.remote-box:disabled{cursor:default}
+.box.own{background:linear-gradient(145deg,#d9a928,#79520c);color:#fff}
+.box.opened{background:#40485b;border-color:#778097;color:#e3e5ea;opacity:.78;font-size:clamp(11px,1.8vw,18px);overflow-wrap:anywhere}
+.primary,button{background:#ffcf42;color:#1b1730;border:0;border-radius:10px;padding:13px 18px;margin:5px;font-weight:900;font-size:15px}
+.primary{font-size:17px}
+.offer-panel{background:#202b4d;border:2px solid #ffcf42;border-radius:16px;padding:16px;margin:18px auto;max-width:520px}
+.offer-value{font-size:32px;font-weight:900;color:#ffdf72;margin:8px}
+.accept{background:#42c982}
+.reject{background:#d94a59;color:white}
+.television{padding:18px 24px}
+.tv-layout{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:20px;align-items:start;max-width:1400px;margin:auto}
+.prizes{background:#18213e;border:1px solid #68749a;border-radius:14px;padding:10px}
+.prizes h2{margin:8px}
+.prize-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prize{border-radius:7px;background:#a51e31;padding:7px 3px;font-size:clamp(11px,1.3vw,17px);font-weight:bold}
+.tv-board{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px auto}
+.tv-box{min-height:clamp(65px,10vh,110px);font-size:clamp(18px,2.7vw,34px)}
+.tv-chosen{font-size:clamp(20px,3vw,34px);font-weight:900;color:#ffdc70;margin:8px}
+.tv-offer{font-size:clamp(20px,3vw,34px);font-weight:900;color:#ffe08a;margin:12px}
+@media(max-width:600px){
+.tv-layout{grid-template-columns:1fr}
+.prize-list{grid-template-columns:repeat(4,1fr)}
+.board{gap:6px}
+.box{min-height:52px;border-radius:8px}
+.remote-box{font-size:16px;padding:6px 0}
+}
