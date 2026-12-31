@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telecomando - Affari Tuoi Famiglia</title><link rel="stylesheet" href="/style.css"></head>
+<body class="remote">
+<header><div class="eyebrow">AFFARI TUOI</div><h1>Telecomando famiglia</h1><p id="msg">Inserite i dati e premete Nuova partita.</p></header>
+<section class="setup">
+<label>Nome concorrente <input id="contestant" maxlength="40" placeholder="Nome del concorrente"></label>
+<label>Numero partecipanti <select id="teamSize"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<button class="primary" onclick="newGame()">NUOVA PARTITA</button>
+</section>
+<div class="chosen" id="chosen">Nessun pacco scelto</div><h2 id="instruction">Scegliete il pacco della squadra</h2>
+<div id="board" class="board remote-board"></div>
+<section id="offerPanel" class="offer-panel" hidden><div class="eyebrow">IL DOTTORE</div><div id="offer" class="offer-value"></div>
+<button class="accept" onclick="decision(1)">ACCETTA</button><button class="reject" onclick="decision(0)">RIFIUTA</button></section>
+<script src="/app.js"></script><script>startPlay()</script></body></html>
