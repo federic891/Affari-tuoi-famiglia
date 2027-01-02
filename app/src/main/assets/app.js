@@ -1,12 +1,15 @@
 (() => {
   const PRIZES = [1,5,10,20,50,100,200,300,500,750,1000,2500,5000,10000,15000,20000,30000,50000,100000,300000];
   const STORAGE_KEY = 'affari_tuoi_v31_state';
-  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('affari_tuoi_v31') : null;
+  let channel = null;
+  try {
+    if ('BroadcastChannel' in window) channel = new BroadcastChannel('affari_tuoi_v31');
+  } catch (e) { channel = null; }
 
   const defaultState = () => ({
     playerName: '',
     playerCount: 2,
-    phase: 'SETUP', // SETUP | INTRO | PICK_TEAM | OPEN_PACKS | OFFER | AWAITING_SWAP_PICK | FINALE | ENDED
+    phase: 'SETUP',
     packs: [],
     myPackId: null,
     openedCount: 0,
@@ -16,14 +19,16 @@
     banner: 'Inserite i dati e premete Nuova partita.'
   });
 
-  let state = loadState();
-
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage && localStorage.getItem(STORAGE_KEY);
       return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-    } catch { return defaultState(); }
+    } catch (e) {
+      return defaultState();
+    }
   }
+
+  let state = loadState();
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -35,16 +40,20 @@
   }
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    channel?.postMessage(state);
+    try {
+      if (window.localStorage) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    try {
+      if (channel) channel.postMessage(state);
+    } catch (e) {}
     render();
   }
 
   function startNewGame() {
     const nameEl = document.getElementById('playerName');
     const countEl = document.getElementById('playerCount');
-    const name = (nameEl?.value || '').trim() || 'Famiglia';
-    const count = Math.max(1, parseInt(countEl?.value || '2', 10) || 2);
+    const name = (nameEl && nameEl.value ? nameEl.value.trim() : '') || 'Famiglia';
+    const count = Math.max(1, parseInt(countEl && countEl.value ? countEl.value : '2', 10) || 2);
     const values = shuffle(PRIZES);
 
     state = {
@@ -63,7 +72,7 @@
         state.banner = 'Scegliete il pacco della squadra dal telecomando.';
         saveState();
       }
-    }, 2200);
+    }, 1500);
   }
 
   function onPackClick(id) {
@@ -128,18 +137,25 @@
   }
 
   function bindPhoneEvents() {
-    document.getElementById('btnNewGame')?.addEventListener('click', startNewGame);
-    document.getElementById('btnAccept')?.addEventListener('click', () => {
+    const btnNew = document.getElementById('btnNewGame');
+    if (btnNew) btnNew.addEventListener('click', startNewGame);
+
+    const btnAcc = document.getElementById('btnAccept');
+    if (btnAcc) btnAcc.addEventListener('click', () => {
       state.phase = 'ENDED';
       state.banner = `AFFARE FATTO! Accettati ${state.offer.toLocaleString('it-IT')} €!`;
       saveState();
     });
-    document.getElementById('btnReject')?.addEventListener('click', () => {
+
+    const btnRej = document.getElementById('btnReject');
+    if (btnRej) btnRej.addEventListener('click', () => {
       state.phase = 'OPEN_PACKS';
       state.banner = 'Offerta rifiutata! Continuate ad aprire i pacchi.';
       saveState();
     });
-    document.getElementById('btnSwap')?.addEventListener('click', () => {
+
+    const btnSwap = document.getElementById('btnSwap');
+    if (btnSwap) btnSwap.addEventListener('click', () => {
       if (state.swapUsed) {
         state.banner = 'Cambio pacco già utilizzato.';
         saveState();
@@ -152,23 +168,28 @@
   }
 
   function render() {
-    // TV
     const tvStage = document.getElementById('tvStage');
     if (tvStage) {
       tvStage.classList.toggle('open', state.phase !== 'SETUP' && state.phase !== 'INTRO');
-      document.getElementById('tvPlayer').textContent = state.playerName || '-';
-      document.getElementById('tvCount').textContent = String(state.playerCount || 2);
-      document.getElementById('tvPhase').textContent = state.phase;
-      document.getElementById('tvBanner').textContent = state.banner;
+      const tvP = document.getElementById('tvPlayer');
+      const tvC = document.getElementById('tvCount');
+      const tvPh = document.getElementById('tvPhase');
+      const tvB = document.getElementById('tvBanner');
+      if (tvP) tvP.textContent = state.playerName || '-';
+      if (tvC) tvC.textContent = String(state.playerCount || 2);
+      if (tvPh) tvPh.textContent = state.phase;
+      if (tvB) tvB.textContent = state.banner;
 
       const outVals = new Set(state.packs.filter(p => p.opened).map(p => p.value));
-      document.getElementById('prizeBoard').innerHTML = PRIZES.map(v =>
+      const pb = document.getElementById('prizeBoard');
+      if (pb) pb.innerHTML = PRIZES.map(v =>
         `<div class="prize ${v <= 500 ? 'blue' : 'red'} ${outVals.has(v) ? 'out' : ''}">${v.toLocaleString('it-IT')} €</div>`
       ).join('');
 
       const remaining = state.packs.filter(p => !p.opened);
       const isFinalTwo = (state.phase === 'FINALE' || state.phase === 'ENDED') && remaining.length <= 1 && state.myPackId && state.offer === 0;
-      document.getElementById('packStage').innerHTML = state.packs.map((p, idx) => {
+      const ps = document.getElementById('packStage');
+      if (ps) ps.innerHTML = state.packs.map((p, idx) => {
         const angle = Math.PI + (idx / 19) * Math.PI;
         const x = Math.cos(angle) * 240;
         const y = Math.sin(angle) * 120;
@@ -182,7 +203,6 @@
       }).join('');
     }
 
-    // Telefono
     const setupBox = document.getElementById('setupBox');
     const gameBox = document.getElementById('gameBox');
     if (setupBox && gameBox) {
@@ -190,36 +210,44 @@
       setupBox.classList.toggle('hidden', started);
       gameBox.classList.toggle('hidden', !started);
 
-      document.getElementById('myPackStatus').textContent =
-        state.myPackId ? `Pacco squadra: #${state.myPackId} (segreto)` : 'Nessun pacco scelto';
-      document.getElementById('phoneHint').textContent =
-        state.phase === 'AWAITING_SWAP_PICK' ? 'CAMBIO ATTIVO: scegli un altro pacco chiuso.' : state.banner;
+      const mps = document.getElementById('myPackStatus');
+      if (mps) mps.textContent = state.myPackId ? `Pacco squadra: #${state.myPackId} (segreto)` : 'Nessun pacco scelto';
+
+      const ph = document.getElementById('phoneHint');
+      if (ph) ph.textContent = state.phase === 'AWAITING_SWAP_PICK' ? 'CAMBIO ATTIVO: scegli un altro pacco chiuso.' : state.banner;
 
       const docPanel = document.getElementById('doctorPanel');
-      docPanel.classList.toggle('hidden', state.phase !== 'OFFER');
-      document.getElementById('doctorOfferText').textContent = `Offerta del Dottore: ${state.offer.toLocaleString('it-IT')} €`;
+      if (docPanel) docPanel.classList.toggle('hidden', state.phase !== 'OFFER');
+      const dot = document.getElementById('doctorOfferText');
+      if (dot) dot.textContent = `Offerta del Dottore: ${state.offer.toLocaleString('it-IT')} €`;
 
-      document.getElementById('phonePacks').innerHTML = state.packs.map(p => {
-        const disabled = p.opened ||
-          (state.phase === 'OPEN_PACKS' && p.id === state.myPackId) ||
-          (state.phase === 'AWAITING_SWAP_PICK' && p.id === state.myPackId) ||
-          !['PICK_TEAM', 'OPEN_PACKS', 'AWAITING_SWAP_PICK'].includes(state.phase);
-        const tag = p.id === state.myPackId ? ' (TUO)' : '';
-        return `<button type="button" ${disabled ? 'disabled' : ''} data-pack="${p.id}">#${p.id}${tag}</button>`;
-      }).join('');
+      const pp = document.getElementById('phonePacks');
+      if (pp) {
+        pp.innerHTML = state.packs.map(p => {
+          const disabled = p.opened ||
+            (state.phase === 'OPEN_PACKS' && p.id === state.myPackId) ||
+            (state.phase === 'AWAITING_SWAP_PICK' && p.id === state.myPackId) ||
+            !['PICK_TEAM', 'OPEN_PACKS', 'AWAITING_SWAP_PICK'].includes(state.phase);
+          const tag = p.id === state.myPackId ? ' (TUO)' : '';
+          return `<button type="button" ${disabled ? 'disabled' : ''} data-pack="${p.id}">#${p.id}${tag}</button>`;
+        }).join('');
 
-      document.querySelectorAll('#phonePacks button').forEach(btn => {
-        btn.addEventListener('click', () => onPackClick(Number(btn.dataset.pack)));
-      });
+        pp.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => onPackClick(Number(btn.dataset.pack)));
+        });
+      }
     }
   }
 
-  channel?.addEventListener('message', (e) => { state = e.data; render(); });
-  window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_KEY && e.newValue) { state = JSON.parse(e.newValue); render(); }
-  });
+  try {
+    if (channel) channel.addEventListener('message', (e) => { state = e.data; render(); });
+  } catch (e) {}
+  try {
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) { state = JSON.parse(e.newValue); render(); }
+    });
+  } catch (e) {}
 
   bindPhoneEvents();
   render();
 })();
-
