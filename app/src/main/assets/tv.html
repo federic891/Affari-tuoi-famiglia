@@ -1,30 +1,33 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Affari Tuoi Famiglia - TV</title>
-<link rel="stylesheet" href="/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affari Tuoi - TV v3.1</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="television">
-<header>
-<div class="eyebrow">IL GIOCO DELLA FAMIGLIA</div>
-<h1>🎁 AFFARI TUOI FAMIGLIA</h1>
-<p id="msg">In attesa che inizi la partita...</p>
-</header>
-<div class="tv-layout">
-<section class="prizes">
-<h2>PREMI IN GIOCO</h2>
-<div id="prizes" class="prize-list"></div>
-</section>
-<main>
-<div id="chosen" class="tv-chosen">PACCO DELLA SQUADRA: —</div>
-<div id="board" class="board tv-board"></div>
-<div id="offer" class="tv-offer"></div>
-</main>
-</div>
-<script src="/app.js"></script>
-<script>startTV()</script>
+<body class="tv-mode">
+  <div class="tv-stage" id="tvStage">
+    <div class="tv-beams"></div>
+    <div class="tv-curtain"><div class="curtain-l"></div><div class="curtain-r"></div></div>
+
+    <header class="tv-header">
+      <div>AFFARI TUOI FAMIGLIA v3.1</div>
+      <div>Squadra: <strong id="tvPlayer">-</strong> (<span id="tvCount">2</span>)</div>
+      <div id="tvPhase">IN ATTESA</div>
+    </header>
+
+    <div class="tv-banner" id="tvBanner">In attesa della conferma dal telecomando...</div>
+
+    <div class="tv-main">
+      <section class="semicircle-stage" id="packStage"></section>
+      <aside class="prize-board">
+        <h3>Tabellone Premi</h3>
+        <div class="prize-grid" id="prizeBoard"></div>
+      </aside>
+    </div>
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>
+
