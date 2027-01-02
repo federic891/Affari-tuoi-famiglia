@@ -1,31 +1,41 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Telecomando</title>
-<link rel="stylesheet" href="/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecomando Famiglia v3.1</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="remote">
-<header>
-<div class="eyebrow">AFFARI TUOI</div>
-<h1>Telecomando famiglia</h1>
-<p id="msg">Premi Nuova partita per iniziare.</p>
-</header>
-<section class="remote-actions">
-<button class="primary" onclick="newGame()">NUOVA PARTITA</button>
-<div class="chosen" id="chosen">Nessun pacco scelto</div>
-</section>
-<h2 id="instruction">Scegliete il vostro pacco</h2>
-<div id="board" class="board remote-board"></div>
-<section id="offerPanel" class="offer-panel" hidden>
-<div class="eyebrow">IL DOTTORE OFFRE</div>
-<div id="offer" class="offer-value"></div>
-<button class="accept" onclick="decision(1)">ACCETTA L'OFFERTA</button>
-<button class="reject" onclick="decision(0)">RIFIUTA</button>
-</section>
-<script src="/app.js"></script>
-<script>startPlay()</script>
+<body class="phone-mode">
+  <main class="remote">
+    <h1>AFFARI TUOI</h1>
+    <p class="subtitle">Telecomando famiglia — Inserite i dati e premete Nuova partita.</p>
+
+    <section id="setupBox">
+      <label for="playerName">Nome concorrente</label>
+      <input id="playerName" type="text" placeholder="Nome del concorrente" maxlength="30" />
+
+      <label for="playerCount">Numero partecipanti</label>
+      <input id="playerCount" type="number" min="1" max="10" value="2" />
+
+      <button id="btnNewGame" type="button">NUOVA PARTITA</button>
+    </section>
+
+    <section id="gameBox" class="hidden">
+      <div id="myPackStatus">Nessun pacco scelto</div>
+      <div id="phoneHint">Scegliete il pacco della squadra</div>
+
+      <div id="doctorPanel" class="doctor-panel hidden">
+        <div id="doctorOfferText">Telefonata del Dottore</div>
+        <button id="btnAccept" type="button">Accetta</button>
+        <button id="btnReject" type="button">Rifiuta</button>
+        <button id="btnSwap" type="button">Cambio pacco</button>
+      </div>
+
+      <div id="phonePacks" class="phone-packs"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
 </body>
 </html>
+
